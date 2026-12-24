@@ -67,8 +67,10 @@ gunicorn --bind "${HOST:-0.0.0.0}:${PORT:-10000}" web_app:app
 
 Set a strong `SECRET_KEY` environment variable in Render. You can generate one
 locally with `python -c "import secrets; print(secrets.token_hex(32))"`.
+Also set a strong `APP_PASSWORD`; the app uses one shared password for its single
+expense account. Set both variables in Render, not in the source code.
 For persistent SQLite storage, set `DATABASE_PATH` to a file on a mounted disk.
 
-**Security note:** The web app currently has no login. Every visitor can view,
-add, and delete expenses in the same local account. Do not use it for personal
-expense data on a public URL until authentication is added.
+**Security note:** Anyone with the shared password can view, add, and delete
+expenses in the same account. Do not share the password or use this as a
+multi-user account system.

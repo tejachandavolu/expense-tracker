@@ -23,7 +23,15 @@
   </style>
 </head>
 <body>
-  <header>Expense Tracker</header>
+  <header>
+    Expense Tracker
+    {% if session.get('authenticated') %}
+    <form method="post" action="{{ url_for('logout') }}" style="float: right;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Log out</button>
+    </form>
+    {% endif %}
+  </header>
   <main>
     {% for message in get_flashed_messages() %}
       <div class="flash">{{ message }}</div>
@@ -41,6 +49,7 @@
     <div class="card">
       <h3>Add expense</h3>
       <form method="post" action="{{ url_for('add_expense') }}" class="grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label>Amount (₹)
           <input name="amount" required placeholder="250.50">
         </label>
@@ -84,6 +93,7 @@
           <td>
             <form method="post" action="{{ url_for('delete_expense', expense_id=e.id) }}"
                   onsubmit="return confirm('Delete this expense?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="danger">Delete</button>
             </form>
           </td>
