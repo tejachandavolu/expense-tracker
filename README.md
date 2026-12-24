@@ -1,6 +1,6 @@
-# Expense Tracker (CLI)
+# Expense Tracker (CLI and Web)
 
-A command-line expense tracker built with Python and SQLite.
+A command-line and local web expense tracker built with Python and SQLite.
 
 ## Features
 
@@ -19,7 +19,10 @@ backend/
 │   └── services/
 │       └── expense_service.py   # Business rules
 ├── tests/                 # Automated tests
+├── templates/
+│   └── index.html         # Web interface
 ├── expense_cli.py         # Terminal menu
+├── web_app.py             # Flask web server
 ├── schema.sql             # Database tables
 └── pytest.ini
 ```
@@ -39,8 +42,33 @@ pip install -r ..\requirements.txt
 pytest -v
 ```
 
-## Run the app
+## Run the CLI
 
 ```powershell
 python expense_cli.py
 ```
+
+## Run the web app
+
+```powershell
+python web_app.py
+```
+
+Open `http://127.0.0.1:5000` in your browser. Local debug mode is disabled by default; `FLASK_DEBUG=1` enables it for local development.
+
+## Deploy to Render
+
+For a Render web service, set the root directory to `backend`, the build command to
+`pip install -r requirements.txt`, and the start command to:
+
+```sh
+gunicorn --bind "${HOST:-0.0.0.0}:${PORT:-10000}" web_app:app
+```
+
+Set a strong `SECRET_KEY` environment variable in Render. You can generate one
+locally with `python -c "import secrets; print(secrets.token_hex(32))"`.
+For persistent SQLite storage, set `DATABASE_PATH` to a file on a mounted disk.
+
+**Security note:** The web app currently has no login. Every visitor can view,
+add, and delete expenses in the same local account. Do not use it for personal
+expense data on a public URL until authentication is added.

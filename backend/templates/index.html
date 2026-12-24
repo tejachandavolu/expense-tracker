@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #F8FAFC; color: #0F172A; margin: 0; }
+    header { background: #0F172A; color: white; padding: 16px 24px; font-size: 1.2rem; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 20px; }
+    .total { font-size: 2rem; font-weight: 700; color: #6366F1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    label { font-size: 0.85rem; color: #64748B; display: flex; flex-direction: column; gap: 4px; }
+    input, select, button { padding: 8px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 1rem; }
+    button { background: #6366F1; color: white; border: none; cursor: pointer; }
+    button.danger { background: #EF4444; padding: 4px 10px; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #E2E8F0; }
+    td.amount, th.amount { text-align: right; }
+    .flash { background: #ECFDF5; color: #065F46; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+    @media (max-width: 600px) { table { font-size: 0.85rem; } }
+  </style>
+</head>
+<body>
+  <header>Expense Tracker</header>
+  <main>
+    {% for message in get_flashed_messages() %}
+      <div class="flash">{{ message }}</div>
+    {% endfor %}
+
+    <div class="card">
+      <h3>Total for {{ month }}</h3>
+      <div class="total">{{ total | rupees }}</div>
+      <form method="get" style="margin-top: 12px;">
+        <input type="month" name="month" value="{{ month }}">
+        <button type="submit">Show month</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Add expense</h3>
+      <form method="post" action="{{ url_for('add_expense') }}" class="grid">
+        <label>Amount (₹)
+          <input name="amount" required placeholder="250.50">
+        </label>
+        <label>Category
+          <select name="category">
+            {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Payment
+          <select name="payment_method">
+            {% for p in payment_methods %}<option>{{ p }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Date
+          <input type="date" name="expense_date" required>
+        </label>
+        <label>Description
+          <input name="description">
+        </label>
+        <label>&nbsp;
+          <button type="submit">Save</button>
+        </label>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>All expenses</h3>
+      {% if expenses %}
+      <table>
+        <tr>
+          <th>Date</th><th>Category</th><th>Payment</th><th>Description</th>
+          <th class="amount">Amount</th><th></th>
+        </tr>
+        {% for e in expenses %}
+        <tr>
+          <td>{{ e.expense_date }}</td>
+          <td>{{ e.category }}</td>
+          <td>{{ e.payment_method }}</td>
+          <td>{{ e.description or '' }}</td>
+          <td class="amount">{{ e.amount_paise | rupees }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_expense', expense_id=e.id) }}"
+                  onsubmit="return confirm('Delete this expense?');">
+              <button type="submit" class="danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <p>No expenses yet. Add one above.</p>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>
